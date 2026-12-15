@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ChatType {
+  ONE_TO_ONE
+  GROUP
+}
+
+model User {
+  id        String       @id @default(uuid()) @db.Uuid
+  name      String       @db.VarChar(100)
+  email     String       @unique @db.VarChar(255)
+  password  String       @db.VarChar(255)
+  avatar    String?
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  memberships ChatMember[]
+
+  @@index([isActive])
+}
+
+model Chat {
+  id        String       @id @default(uuid()) @db.Uuid
+  type      ChatType
+  pairKey   String?      @unique @db.VarChar(73)
+  title     String?      @db.VarChar(150)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  members   ChatMember[]
+
+  @@index([updatedAt])
+  @@index([type])
+}
+
+model ChatMember {
+  id       String   @id @default(uuid()) @db.Uuid
+  chatId   String   @db.Uuid
+  userId   String   @db.Uuid
+  joinedAt DateTime @default(now())
+  isActive Boolean  @default(true)
+  isAdmin  Boolean  @default(false)
+  chat     Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, userId])
+  @@index([chatId, isActive])
+  @@index([userId, isActive])
+}

@@ -1,0 +1,2 @@
+// Compatibility location for Docker and tooling that mounts database/prisma.
+// The canonical schema is at prisma/schema.prisma.
